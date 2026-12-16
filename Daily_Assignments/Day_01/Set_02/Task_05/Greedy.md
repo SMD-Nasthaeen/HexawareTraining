@@ -8,7 +8,7 @@ package com.hexaware;
 
 public class MinMaxTransactions {
 
-    // Divide and Conquer
+    
     public static int[] findMinMax(int arr[], int low, int high) {
 
         if (low == high) {
@@ -34,7 +34,7 @@ public class MinMaxTransactions {
         return new int[]{min, max};
     }
 
-    // Brute Force
+
     public static void bruteForce(int arr[]) {
 
         int min = arr[0];
