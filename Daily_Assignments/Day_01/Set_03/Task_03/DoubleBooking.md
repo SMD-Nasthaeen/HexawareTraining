@@ -1,10 +1,10 @@
 # Task 3 – Hospital Double Booking Detection
 
-## 1. Objective
+##  Objective
 
 To detect duplicate hospital appointments using a HashSet. A double booking occurs when the same patient is assigned to the same time slot more than once.
 
-## 2. Java Code
+##  Java Code
 
 ```java
 package day01_set3;
@@ -65,7 +65,7 @@ public class DoubleBooking {
 }
 ```
 
-## 3. Sample Output
+##  Sample Output
 
 *The output below is from one execution. Since appointments are randomly generated, the results may vary.*
 
@@ -93,7 +93,7 @@ HashSet Search: O(1) Average
 Overall Time Complexity: O(n) Average
 ```
 
-## 4. Short Explanation
+##  Short Explanation
 
 1. Generates 20,000 random appointments for 20,000 patients.
 2. Randomly assigns one of the available time slots to each patient.
@@ -102,7 +102,7 @@ Overall Time Complexity: O(n) Average
 5. If the key exists, it counts a double booking; otherwise, it adds the key to the HashSet.
 6. Displays the first 10 duplicate bookings and the final results.
 
-## 5. Complexity Analysis
+## Complexity Analysis
 
 | Operation | Time Complexity |
 |---|---|
