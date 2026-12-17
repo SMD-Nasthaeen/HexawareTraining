@@ -32,13 +32,13 @@ public class GreedyRefund {
 
     public static void main(String[] args) {
 
-        // Successful case
+        
         int[] coins1 = {10, 5, 2, 1};
 
         System.out.println("Successful Case:");
         greedy(coins1, 18);
 
-        // Failure case
+        
         int[] coins2 = {4, 3, 1};
 
         System.out.println("\nFailure Case:");
