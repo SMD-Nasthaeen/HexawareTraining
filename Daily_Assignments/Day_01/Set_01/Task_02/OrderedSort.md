@@ -3,157 +3,149 @@
 ## Java Code
 
 ```java
+package com.hexaware;
+
 import java.util.Arrays;
 
-public class OrderSorting {
+public class OrderSorter {
 
-   
-    public static void bubbleSort(int[] arr) {
+    public static void bubbleDescending(int[] data) {
 
-        int n = arr.length;
+        int size = data.length;
 
-        for (int i = 0; i < n - 1; i++) {
-            for (int j = 0; j < n - 1 - i; j++) {
+        for (int i = 0; i < size - 1; i++) {
 
-                if (arr[j] < arr[j + 1]) {
+            for (int j = 0; j < size - 1 - i; j++) {
 
-                    int temp = arr[j];
-                    arr[j] = arr[j + 1];
-                    arr[j + 1] = temp;
+                if (data[j] < data[j + 1]) {
+
+                    int temp = data[j];
+                    data[j] = data[j + 1];
+                    data[j + 1] = temp;
                 }
             }
         }
     }
 
+    public static void divideSort(int[] data, int left, int right) {
 
-    public static void mergeSort(int[] arr, int low, int high) {
+        if (left < right) {
 
-        if (low < high) {
+            int middle = left + (right - left) / 2;
 
-            int mid = (low + high) / 2;
+            divideSort(data, left, middle);
+            divideSort(data, middle + 1, right);
 
-            mergeSort(arr, low, mid);
-            mergeSort(arr, mid + 1, high);
-
-            merge(arr, low, mid, high);
+            combine(data, left, middle, right);
         }
     }
 
-    public static void merge(int[] arr, int low, int mid, int high) {
+    public static void combine(int[] data, int left, int middle, int right) {
 
-        int[] temp = new int[high - low + 1];
+        int[] result = new int[right - left + 1];
 
-        int i = low;
-        int j = mid + 1;
-        int k = 0;
+        int first = left;
+        int second = middle + 1;
+        int index = 0;
 
-        while (i <= mid && j <= high) {
+        while (first <= middle && second <= right) {
 
-            if (arr[i] >= arr[j]) {
-                temp[k] = arr[i];
-                i++;
+            if (data[first] >= data[second]) {
+                result[index++] = data[first++];
             } else {
-                temp[k] = arr[j];
-                j++;
+                result[index++] = data[second++];
             }
-
-            k++;
         }
 
-        while (i <= mid) {
-            temp[k] = arr[i];
-            i++;
-            k++;
+        while (first <= middle) {
+            result[index++] = data[first++];
         }
 
-        while (j <= high) {
-            temp[k] = arr[j];
-            j++;
-            k++;
+        while (second <= right) {
+            result[index++] = data[second++];
         }
 
-        for (int x = 0; x < temp.length; x++) {
-            arr[low + x] = temp[x];
+        for (int i = 0; i < result.length; i++) {
+            data[left + i] = result[i];
         }
     }
 
-   
-    public static void builtInSort(int[] arr) {
+    public static void libraryDescending(int[] data) {
 
-        Arrays.sort(arr);
+        Arrays.sort(data);
 
-        int low = 0;
-        int high = arr.length - 1;
+        int start = 0;
+        int end = data.length - 1;
 
-        while (low < high) {
+        while (start < end) {
 
-            int temp = arr[low];
-            arr[low] = arr[high];
-            arr[high] = temp;
+            int temp = data[start];
+            data[start] = data[end];
+            data[end] = temp;
 
-            low++;
-            high--;
+            start++;
+            end--;
         }
     }
 
-   
-    public static void display(int[] arr) {
+    public static void printOrders(int[] data) {
 
-        for (int i = 0; i < 10; i++) {
-            System.out.print(arr[i] + " ");
-        }
-
-        System.out.println();
+        System.out.println(Arrays.toString(data));
     }
 
     public static void main(String[] args) {
 
-        int[] orders = new int[100];
+        int[] orderIds = {
+            460, 125, 890, 340, 710,
+            205, 980, 550, 675, 430,
+            815, 290, 760, 105, 620
+        };
 
-        int[] bubbleArray = new int[100];
-        int[] mergeArray = new int[100];
-        int[] builtInArray = new int[100];
+        int[] bubbleData = Arrays.copyOf(orderIds, orderIds.length);
+        int[] mergeData = Arrays.copyOf(orderIds, orderIds.length);
+        int[] libraryData = Arrays.copyOf(orderIds, orderIds.length);
 
-        for (int i = 0; i < 100; i++) {
+        bubbleDescending(bubbleData);
 
-            orders[i] = (i + 1) * 10;
+        divideSort(mergeData, 0, mergeData.length - 1);
 
-            bubbleArray[i] = orders[i];
-            mergeArray[i] = orders[i];
-            builtInArray[i] = orders[i];
-        }
+        libraryDescending(libraryData);
 
-        bubbleSort(bubbleArray);
-        mergeSort(mergeArray, 0, 99);
-        builtInSort(builtInArray);
+        System.out.println("===== ORDER SORTING SYSTEM =====");
 
-        System.out.println("Total Orders: " + orders.length);
+        System.out.println("Total Orders: " + orderIds.length);
 
-        System.out.println("\nBubble Sort:");
-        display(bubbleArray);
+        System.out.println("\nOriginal Order IDs:");
+        printOrders(orderIds);
 
-        System.out.println("\nMerge Sort:");
-        display(mergeArray);
+        System.out.println("\nBubble Sort (Descending):");
+        printOrders(bubbleData);
 
-        System.out.println("\nBuilt-in Sort:");
-        display(builtInArray);
+        System.out.println("\nMerge Sort (Descending):");
+        printOrders(mergeData);
+
+        System.out.println("\nBuilt-in Sort (Descending):");
+        printOrders(libraryData);
     }
 }
 ```
 
 ## Sample Output
 
-```text
-Total Orders: 100
+===== ORDER SORTING SYSTEM =====
+Total Orders: 15
 
-Bubble Sort:
-1000 990 980 970 960 950 940 930 920 910
+Original Order IDs:
+[460, 125, 890, 340, 710, 205, 980, 550, 675, 430, 815, 290, 760, 105, 620]
 
-Merge Sort:
-1000 990 980 970 960 950 940 930 920 910
+Bubble Sort (Descending):
+[980, 890, 815, 760, 710, 675, 620, 550, 460, 430, 340, 290, 205, 125, 105]
 
-Built-in Sort:
-1000 990 980 970 960 950 940 930 920 910
+Merge Sort (Descending):
+[980, 890, 815, 760, 710, 675, 620, 550, 460, 430, 340, 290, 205, 125, 105]
+
+Built-in Sort (Descending):
+[980, 890, 815, 760, 710, 675, 620, 550, 460, 430, 340, 290, 205, 125, 105]
 ```
 
 ## Explanation
