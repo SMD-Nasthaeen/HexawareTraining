@@ -47,7 +47,7 @@ public class GreedyRefund {
 }
 ```
 
-## Expected Output
+## Output
 
 ```text
 Successful Case:
