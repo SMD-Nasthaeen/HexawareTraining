@@ -6,43 +6,50 @@ Identify duplicate orders using customer ID, order amount, and transaction time.
 ## Java Code
 
 ```java
+
 import java.util.HashSet;
 
-public class DuplicateOrders {
+public class OrderDuplicateChecker {
 
     public static void main(String[] args) {
 
-        int[] orderId = {101, 102, 103, 104};
-        int[] customerId = {501, 502, 501, 501};
-        int[] amount = {500, 800, 500, 500};
+        int[] transactionNumbers = {201, 202, 203, 204, 205, 206};
+        int[] clientCodes = {701, 702, 701, 703, 701, 701};
+        int[] paymentAmounts = {650, 900, 650, 400, 650, 650};
 
-        String[] time = {
-            "10:30:15", "10:30:20",
-            "10:30:45", "10:31:10"
+        String[] timestamps = {
+            "11:45:10", "11:45:20",
+            "11:45:55", "11:46:05",
+            "11:47:12", "11:47:50"
         };
 
-        HashSet<String> orders = new HashSet<>();
+        HashSet<String> recordedOrders = new HashSet<>();
 
-        for (int i = 0; i < orderId.length; i++) {
+        for (int i = 0; i < transactionNumbers.length; i++) {
 
-            String minute = time[i].substring(0, 5);
+            String timeSlot = timestamps[i].substring(0, 5);
 
-            String key = customerId[i] + "-" + amount[i] + "-" + minute;
+            String orderKey = clientCodes[i] + "-"
+                    + paymentAmounts[i] + "-"
+                    + timeSlot;
 
-            if (orders.contains(key)) {
-                System.out.println("Duplicate Order: " + orderId[i]);
+            if (recordedOrders.contains(orderKey)) {
+                System.out.println("Duplicate Transaction: "
+                        + transactionNumbers[i]);
             } else {
-                orders.add(key);
+                recordedOrders.add(orderKey);
             }
         }
     }
 }
+
 ```
 
 ## Sample Output
 
 ```text
-Duplicate Order: 103
+Duplicate Transaction: 203
+Duplicate Transaction: 206
 ```
 
 ## Explanation
