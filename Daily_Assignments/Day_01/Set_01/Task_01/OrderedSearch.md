@@ -6,93 +6,89 @@
 ```java
 package com.hexaware;
 
-public class OrderSearch {
+public class OrderFinder {
 
-    public static int linearSearch(int[] orders, int target) {
+    public static int linearLookup(int[] orderList, int searchId) {
 
-        int count = 0;
+        int comparisons = 0;
 
-        for (int i = 0; i < orders.length; i++) {
-            count++;
+        for (int index = 0; index < orderList.length; index++) {
 
-            if (orders[i] == target) {
-                System.out.println("Linear Comparisons: " + count);
-                return i;
+            comparisons++;
+
+            if (orderList[index] == searchId) {
+                System.out.println("Linear Search Comparisons: " + comparisons);
+                return index;
             }
         }
 
-        System.out.println("Linear Comparisons: " + count);
+        System.out.println("Linear Search Comparisons: " + comparisons);
         return -1;
     }
 
-    public static int binarySearch(int[] orders, int target) {
+    public static int binaryLookup(int[] orderList, int searchId) {
 
-        int low = 0;
-        int high = orders.length - 1;
-        int count = 0;
+        int left = 0;
+        int right = orderList.length - 1;
+        int comparisons = 0;
 
-        while (low <= high) {
+        while (left <= right) {
 
-            int mid = low + (high - low) / 2;
-            count++;
+            int middle = left + (right - left) / 2;
+            comparisons++;
 
-            if (orders[mid] == target) {
-                System.out.println("Binary Comparisons: " + count);
-                return mid;
-            }
-
-            else if (orders[mid] < target) {
-                low = mid + 1;
-            }
-
-            else {
-                high = mid - 1;
+            if (orderList[middle] == searchId) {
+                System.out.println("Binary Search Comparisons: " + comparisons);
+                return middle;
+            } else if (orderList[middle] < searchId) {
+                left = middle + 1;
+            } else {
+                right = middle - 1;
             }
         }
 
-        System.out.println("Binary Comparisons: " + count);
+        System.out.println("Binary Search Comparisons: " + comparisons);
         return -1;
     }
 
     public static void main(String[] args) {
 
-        int[] orders = new int[50000];
+        int[] orderIds = new int[10000];
 
-        for (int i = 0; i < orders.length; i++) {
-            orders[i] = i + 1;
+        for (int i = 0; i < orderIds.length; i++) {
+            orderIds[i] = i + 1;
         }
 
-        int target = 45000;
+        int requiredOrder = 7350;
 
-        int linearResult = linearSearch(orders, target);
-        int binaryResult = binarySearch(orders, target);
+        int linearPosition = linearLookup(orderIds, requiredOrder);
+        int binaryPosition = binaryLookup(orderIds, requiredOrder);
 
-        System.out.println("\nTotal Orders: " + orders.length);
-        System.out.println("Searching Order ID: " + target);
+        System.out.println("\nTotal Order Records: " + orderIds.length);
+        System.out.println("Target Order ID: " + requiredOrder);
 
-        System.out.println("\nLinear Search");
-        System.out.println("Found at index: " + linearResult);
+        System.out.println("\nLinear Search Result");
+        System.out.println("Found at Index: " + linearPosition);
 
-        System.out.println("\nBinary Search");
-        System.out.println("Found at index: " + binaryResult);
+        System.out.println("\nBinary Search Result");
+        System.out.println("Found at Index: " + binaryPosition);
     }
 }
-```
 
 ### Sample Output
 
 ```text
-Linear Comparisons: 45000
-Binary Comparisons: 15
+Linear Search Comparisons: 7350
+Binary Search Comparisons: 13
 
-Total Orders: 50000
-Searching Order ID: 45000
+Total Order Records: 10000
+Target Order ID: 7350
 
-Linear Search
-Found at index: 44999
+Linear Search Result
+Found at Index: 7349
 
-Binary Search
-Found at index: 44999
+Binary Search Result
+Found at Index: 7349
 ```
 
 ### Explanation
