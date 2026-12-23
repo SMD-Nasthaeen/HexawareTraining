@@ -32,14 +32,4 @@ A user story is considered Done when:
 - Required documentation is updated.
 - The completed feature works properly in the testing environment.
 
-## Jira Project Setup
 
-**Project Name:** Insurance Claims Portal (ICP)
-
-**Jira Board:** https://vishrudh954.atlassian.net/jira/software/projects/ICP/boards/4/backlog
-
-Four epics and 13 user stories have been added to the Jira project with a total of 51 story points. All stories are currently in the To Do status because sprint development has not started yet.
-
-The current workflow contains To Do, In Progress and Done. The In Review status still needs to be added.
-
-The Definition of Done has been documented in Jira issue ICP-2. However, the file attachment is not yet verified. The CSV file contains an export of the verified Jira records, and the screenshot shows the current backlog in Jira.
