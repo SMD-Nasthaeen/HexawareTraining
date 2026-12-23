@@ -1,0 +1,51 @@
+```sql
+-- Day 05 - Set 01
+-- Task 05 - Explore System Databases
+
+-- 1. Display available databases
+SHOW DATABASES;
+
+-- 2. Explore information_schema
+SHOW TABLES FROM information_schema;
+
+-- 3. Explore mysql database
+SHOW TABLES FROM mysql;
+
+-- 4. Explore performance_schema
+SHOW TABLES FROM performance_schema;
+
+-- 5. Explore sys database
+SHOW TABLES FROM sys;
+
+-- 6. Select the retail inventory database
+USE retail_inventory;
+
+-- 7. Display all tables in our database
+SHOW TABLES;
+
+-- 8. Get table names, storage engines and row counts
+SELECT
+    TABLE_NAME,
+    ENGINE,
+    TABLE_ROWS
+FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = 'retail_inventory'
+ORDER BY TABLE_NAME;
+
+-- 9. Display detailed table information
+SELECT
+    TABLE_NAME,
+    TABLE_TYPE,
+    ENGINE,
+    TABLE_ROWS,
+    CREATE_TIME
+FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = 'retail_inventory'
+ORDER BY TABLE_NAME;
+
+-- 10. Count the total number of tables
+SELECT
+    COUNT(*) AS Total_Tables
+FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = 'retail_inventory';
+```

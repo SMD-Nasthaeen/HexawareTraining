@@ -1,0 +1,185 @@
+CREATE DATABASE IF NOT EXISTS retail_inventory;
+
+SHOW DATABASES;
+
+USE retail_inventory;
+SHOW TABLES;
+
+USE retail_inventory;
+SHOW TABLES;
+-- Day 05 - Set 01
+-- Task 03 - Insert Records and Test Constraints
+
+USE retail_inventory;
+
+USE retail_inventory;
+
+-- 1. Categories
+CREATE TABLE categories (
+    category_id INT AUTO_INCREMENT PRIMARY KEY,
+    category_name VARCHAR(50) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+
+-- 2. Suppliers
+CREATE TABLE suppliers (
+    supplier_id INT AUTO_INCREMENT PRIMARY KEY,
+    supplier_name VARCHAR(100) NOT NULL,
+    supplier_phone VARCHAR(15) NOT NULL
+) ENGINE=InnoDB;
+
+-- 3. Warehouses
+CREATE TABLE warehouses (
+    warehouse_id INT AUTO_INCREMENT PRIMARY KEY,
+    warehouse_name VARCHAR(100) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+
+-- 4. Products
+CREATE TABLE products (
+    sku VARCHAR(20) PRIMARY KEY,
+    product_name VARCHAR(100) NOT NULL,
+    category_id INT NOT NULL,
+    supplier_id INT NOT NULL,
+    FOREIGN KEY (category_id)
+        REFERENCES categories(category_id),
+    FOREIGN KEY (supplier_id)
+        REFERENCES suppliers(supplier_id)
+) ENGINE=InnoDB;
+
+-- 5. Inventory
+CREATE TABLE inventory (
+    sku VARCHAR(20) NOT NULL,
+    warehouse_id INT NOT NULL,
+    quantity INT NOT NULL DEFAULT 0,
+    reorder_level INT NOT NULL DEFAULT 10,
+    PRIMARY KEY (sku, warehouse_id),
+    CHECK (quantity >= 0),
+    CHECK (reorder_level >= 0),
+    FOREIGN KEY (sku) REFERENCES products(sku),
+    FOREIGN KEY (warehouse_id) REFERENCES warehouses(warehouse_id)
+) ENGINE=InnoDB;
+
+-- Verify tables
+SHOW TABLES;
+
+-- 1. Insert Category Records
+INSERT INTO categories (category_name) VALUES
+('Electronics'),
+('Furniture'),
+('Stationery'),
+('Kitchen'),
+('Clothing'),
+('Sports'),
+('Books'),
+('Toys'),
+('Accessories'),
+('Home Appliances');
+
+-- 2. Insert Supplier Records
+INSERT INTO suppliers (supplier_name, supplier_phone) VALUES
+('ABC Traders', '9876543210'),
+('XYZ Traders', '9123456780'),
+('Global Supplies', '9876501234'),
+('Prime Distributors', '9876512345'),
+('City Wholesale', '9876523456'),
+('Bright Enterprises', '9876534567'),
+('Evergreen Suppliers', '9876545678'),
+('Metro Agencies', '9876556789'),
+('Royal Traders', '9876567890'),
+('Star Distributors', '9876578901');
+
+-- 3. Insert Warehouse Records
+INSERT INTO warehouses (warehouse_name) VALUES
+('Chennai Warehouse'),
+('Coimbatore Warehouse'),
+('Madurai Warehouse'),
+('Salem Warehouse'),
+('Trichy Warehouse'),
+('Erode Warehouse'),
+('Tiruppur Warehouse'),
+('Vellore Warehouse'),
+('Thanjavur Warehouse'),
+('Bengaluru Warehouse');
+
+-- 4. Insert Product Records
+INSERT INTO products
+(sku, product_name, category_id, supplier_id) VALUES
+('P101', 'Laptop', 1, 1),
+('P102', 'Mouse', 1, 2),
+('P103', 'Office Chair', 2, 3),
+('P104', 'Notebook', 3, 4),
+('P105', 'Electric Kettle', 4, 5),
+('P106', 'Cotton Shirt', 5, 6),
+('P107', 'Football', 6, 7),
+('P108', 'Java Programming Book', 7, 8),
+('P109', 'Building Blocks', 8, 9),
+('P110', 'Mixer Grinder', 10, 10);
+
+-- 5. Insert Inventory Records
+INSERT INTO inventory
+(sku, warehouse_id, quantity, reorder_level) VALUES
+('P101', 1, 20, 5),
+('P101', 2, 30, 10),
+('P102', 1, 50, 15),
+('P103', 3, 15, 5),
+('P104', 4, 100, 20),
+('P105', 5, 25, 8),
+('P106', 6, 40, 10),
+('P107', 7, 35, 10),
+('P108', 8, 60, 15),
+('P109', 9, 45, 10),
+('P110', 10, 18, 5);
+
+-- 6. Verify Total Records
+SELECT 'Categories' AS Table_Name, COUNT(*) AS Total_Records
+FROM categories
+UNION ALL
+SELECT 'Suppliers', COUNT(*) FROM suppliers
+UNION ALL
+SELECT 'Warehouses', COUNT(*) FROM warehouses
+UNION ALL
+SELECT 'Products', COUNT(*) FROM products
+UNION ALL
+SELECT 'Inventory', COUNT(*) FROM inventory;
+
+-- 7. Display All Inserted Records
+SELECT * FROM categories;
+SELECT * FROM suppliers;
+SELECT * FROM warehouses;
+SELECT * FROM products;
+SELECT * FROM inventory;
+
+-- 8. Display Combined Product and Stock Details
+SELECT
+    p.sku,
+    p.product_name,
+    c.category_name,
+    s.supplier_name,
+    w.warehouse_name,
+    i.quantity,
+    i.reorder_level
+FROM products p
+JOIN categories c ON p.category_id = c.category_id
+JOIN suppliers s ON p.supplier_id = s.supplier_id
+JOIN inventory i ON p.sku = i.sku
+JOIN warehouses w ON i.warehouse_id = w.warehouse_id
+ORDER BY p.sku;
+
+-- 9. Constraint Test 1: Duplicate Primary Key
+INSERT INTO products
+(sku, product_name, category_id, supplier_id)
+VALUES ('P101', 'Wireless Keyboard', 1, 1);
+
+-- 10. Constraint Test 2: Invalid Foreign Key
+INSERT INTO products
+(sku, product_name, category_id, supplier_id)
+VALUES ('P111', 'Smart Watch', 1, 999);
+
+-- 11. Constraint Test 3: Negative Quantity
+INSERT INTO inventory
+(sku, warehouse_id, quantity, reorder_level)
+VALUES ('P102', 2, -10, 5);
+
+-- 12. Constraint Test 4: NULL in NOT NULL Column
+INSERT INTO products
+(sku, product_name, category_id, supplier_id)
+VALUES ('P112', NULL, 1, 1);
