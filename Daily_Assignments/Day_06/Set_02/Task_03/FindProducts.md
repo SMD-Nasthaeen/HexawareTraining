@@ -1,4 +1,4 @@
-ask 3 – Find Products Whose Claim Ratio Is Above 60%
+Task 3 -  Find Products Whose Claim Ratio Is Above 60%
 Objective
 To use GROUP BY and HAVING clauses to identify insurance products whose claim ratio is greater than 60%.
 SQL Query
