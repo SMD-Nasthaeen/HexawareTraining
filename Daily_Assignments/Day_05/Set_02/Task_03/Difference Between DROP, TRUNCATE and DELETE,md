@@ -1,0 +1,125 @@
+# Task 03 – Comparing DROP, TRUNCATE and DELETE
+
+## Objective
+
+To understand the differences between DROP, TRUNCATE and DELETE by executing them on test tables and observing their effects on records, AUTO_INCREMENT values and rollback.
+
+## 1. Create a Test Table
+
+```sql
+-- Day 05 - Set 02
+-- Task 03 - DROP, TRUNCATE and DELETE
+
+CREATE DATABASE IF NOT EXISTS bank_branch_accounts;
+USE bank_branch_accounts;
+
+CREATE TABLE test_delete (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL
+) ENGINE = InnoDB;
+
+INSERT INTO test_delete (name)
+VALUES ('Arun'), ('Priya'), ('Karthik');
+
+SELECT * FROM test_delete;
+```
+
+## 2. Demonstrate DELETE
+
+DELETE removes selected records from a table. The table structure remains unchanged.
+
+```sql
+DELETE FROM test_delete
+WHERE id = 2;
+
+SELECT * FROM test_delete;
+
+-- Insert another record
+INSERT INTO test_delete (name)
+VALUES ('Rahul');
+
+SELECT * FROM test_delete;
+```
+
+The deleted record is removed, but the next AUTO_INCREMENT value normally continues rather than restarting from 1.
+
+## 3. Demonstrate TRUNCATE
+
+TRUNCATE removes all records from the table while retaining its structure.
+
+```sql
+TRUNCATE TABLE test_delete;
+
+SELECT * FROM test_delete;
+
+-- Insert a new record
+INSERT INTO test_delete (name)
+VALUES ('Meena');
+
+SELECT * FROM test_delete;
+```
+
+After truncation, the AUTO_INCREMENT counter is reset. The next inserted record normally receives ID 1.
+
+## 4. Demonstrate DROP
+
+DROP removes the entire table, including its structure and records.
+
+```sql
+DROP TABLE test_delete;
+
+-- Recreate the table
+CREATE TABLE test_delete (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL
+) ENGINE = InnoDB;
+
+INSERT INTO test_delete (name)
+VALUES ('Vijay');
+
+SELECT * FROM test_delete;
+```
+
+After dropping and recreating the table, the AUTO_INCREMENT counter starts again from 1 because it is a new table.
+
+## 5. Test DELETE Rollback
+
+DELETE can be rolled back when it is executed inside an active transaction using InnoDB.
+
+```sql
+START TRANSACTION;
+
+DELETE FROM test_delete
+WHERE id = 1;
+
+SELECT * FROM test_delete;
+
+ROLLBACK;
+
+SELECT * FROM test_delete;
+```
+
+After ROLLBACK, the deleted record is restored.
+
+## 6. Compare the Three Commands
+
+| Feature | DELETE | TRUNCATE | DROP |
+|---|---|---|---|
+| Removes records | Yes | Yes, all records | Yes |
+| Removes table structure | No | No | Yes |
+| WHERE condition | Supported | Not supported | Not supported |
+| AUTO_INCREMENT | Normally continues | Resets | Removed with table |
+| Rollback | Possible within a transaction | No, causes implicit commit in MySQL | No, causes implicit commit in MySQL |
+| Command type | DML | DDL | DDL |
+
+## 7. Observations
+
+- DELETE removes rows individually and supports the WHERE condition.
+- TRUNCATE clears all records quickly but keeps the table structure.
+- DROP completely removes the table from the database.
+- DELETE can be rolled back before committing an InnoDB transaction.
+- TRUNCATE and DROP cause implicit commits in MySQL, so they cannot be rolled back like DELETE.
+
+## Result
+
+The three commands were executed on test tables and their effects were observed. DELETE retained the table structure and supported rollback, TRUNCATE removed all rows and reset AUTO_INCREMENT, and DROP removed the complete table.
