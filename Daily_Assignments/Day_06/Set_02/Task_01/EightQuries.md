@@ -1,6 +1,8 @@
 Task 1 – Eight SQL Reporting Queries
+
 Objective
 To write eight SQL queries for an insurance company's policy-administration team using MySQL. These queries generate reports about expiring policies, product premiums, customers, claims, age groups, monthly policies and agent performance.
+
 Database Structure
 Table	Purpose
 customers	Stores customer details and date of birth.

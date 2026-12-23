@@ -1,4 +1,5 @@
 Task 2 – Using String and Date Functions
+
 Objective
 To use SQL string and date functions to format invoice numbers and calculate invoice due-date status.
 

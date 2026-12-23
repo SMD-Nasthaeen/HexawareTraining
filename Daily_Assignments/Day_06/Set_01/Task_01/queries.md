@@ -1,6 +1,10 @@
 Task 1 – Eight SQL Reporting Queries
+
+
 Objective
 To write eight SQL queries for a retail sales team using MySQL. The queries generate reports about product revenue, monthly sales, customer orders, basket value, unpaid orders, customers without orders, category revenue share and daily sales.
+
+
 Database Structure
 The solution uses the following five tables:
 Table	Purpose
@@ -9,8 +13,7 @@ Table	Purpose
 `orders`	Stores customer orders and order dates.
 `order_items`	Stores products, quantities and unit prices for each order.
 `payments`	Stores payment information for orders.
-> **Note:** The assignment question does not provide table structures or sample data. The following schema and records are created for this solution. If a separate schema is provided by your trainer, adjust the table and column names accordingly.
-Database and Table Creation
+> 
 ```sql
 CREATE DATABASE IF NOT EXISTS RetailDB;
 USE RetailDB;
@@ -265,5 +268,3 @@ SELECT SUM(quantity * unit_price) AS total_revenue
 FROM order_items;
 ```
 Expected Total Revenue: `262100.00`
-Conclusion
-In this task, eight SQL queries were written to generate useful retail sales reports. Aggregate functions such as `SUM()`, `COUNT()` and `AVG()` were used to calculate sales and order information. `GROUP BY` and `HAVING` were used to group and filter records. `INNER JOIN` and `LEFT JOIN` were used to retrieve related information from multiple tables. These queries help a retail sales team understand product performance, monthly revenue, customer orders, unpaid orders and daily sales.

@@ -1,4 +1,5 @@
 Task 1 – Eight SQL Reporting Queries
+
 Objective
 To write eight SQL queries for a telecom company using MySQL. These queries generate reports about call usage, data consumption, monthly revenue, overdue invoices, subscribers, ARPU and plan popularity.
 Database Structure
