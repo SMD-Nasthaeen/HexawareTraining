@@ -1,0 +1,11 @@
+SELECT
+    c.customer_id,
+    CONCAT(c.first_name, ' ', c.last_name) AS customer_name,
+    COUNT(*) AS count_star,
+    COUNT(o.order_id) AS count_order_id,
+    SUM(o.order_id) AS sum_order_id,
+    AVG(o.order_id) AS avg_order_id
+FROM customers c
+LEFT JOIN orders o ON c.customer_id = o.customer_id
+GROUP BY c.customer_id, c.first_name, c.last_name
+ORDER BY c.customer_id;

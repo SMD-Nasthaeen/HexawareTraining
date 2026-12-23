@@ -1,0 +1,8 @@
+SELECT
+    customer_id,
+    UPPER(CONCAT(first_name, ' ', last_name)) AS customer_name,
+    city,
+    DATE_FORMAT(registration_date, '%d-%b-%Y') AS registered_on,
+    DATEDIFF(CURDATE(), registration_date) AS registration_days,
+    ROUND(1000.456, 2) AS rounded_value
+FROM customers;
