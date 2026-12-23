@@ -1,0 +1,25 @@
+SQL Query
+SELECT
+    c.circle_name,
+    p.plan_name,
+
+    COUNT(DISTINCT s.subscriber_id)
+    AS total_subscribers,
+
+    SUM(i.amount)
+    AS total_revenue
+
+FROM circles c
+
+INNER JOIN subscribers s
+ON c.circle_id = s.circle_id
+
+INNER JOIN plans p
+ON s.plan_id = p.plan_id
+
+LEFT JOIN invoices i
+ON s.subscriber_id = i.subscriber_id
+
+GROUP BY c.circle_name, p.plan_name
+
+ORDER BY c.circle_name, total_revenue DESC;

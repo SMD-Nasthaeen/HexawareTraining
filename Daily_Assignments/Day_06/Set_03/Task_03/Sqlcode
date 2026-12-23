@@ -1,0 +1,21 @@
+SQL Query
+SELECT
+    s.subscriber_id,
+    s.subscriber_name,
+
+    SUM(cr.data_used_gb) AS total_data_raw,
+
+    AVG(cr.data_used_gb) AS average_data_raw,
+
+    IFNULL(SUM(cr.data_used_gb), 0)
+    AS total_data_fixed,
+
+    COALESCE(AVG(cr.data_used_gb), 0)
+    AS average_data_fixed
+
+FROM subscribers s
+LEFT JOIN call_records cr
+ON s.subscriber_id = cr.subscriber_id
+
+GROUP BY s.subscriber_id, s.subscriber_name
+ORDER BY s.subscriber_id;

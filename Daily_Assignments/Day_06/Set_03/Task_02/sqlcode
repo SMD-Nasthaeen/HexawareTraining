@@ -1,0 +1,31 @@
+SQL Query
+SELECT
+    invoice_id,
+
+    CONCAT('INV-', LPAD(invoice_id, 6, '0'))
+    AS formatted_invoice_number,
+
+    subscriber_id,
+
+    DATE_FORMAT(invoice_date, '%d-%b-%Y')
+    AS invoice_date,
+
+    DATE_FORMAT(due_date, '%d-%b-%Y')
+    AS due_date,
+
+    amount,
+
+    payment_status,
+
+    DATEDIFF(due_date, CURDATE())
+    AS days_remaining,
+
+    CASE
+        WHEN payment_status = 'PAID'
+            THEN 'Paid'
+        WHEN due_date < CURDATE()
+            THEN 'Overdue'
+        ELSE 'Not Due'
+    END AS due_status
+
+FROM invoices;
