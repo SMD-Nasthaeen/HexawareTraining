@@ -1,0 +1,146 @@
+
+USE logistics_db;
+
+-- 1. Display all shipments with customer,
+-- carrier and hub details.
+
+SELECT
+    s.shipment_id,
+    c.customer_name,
+    ca.carrier_name,
+    h.hub_name,
+    s.shipping_cost,
+    s.status
+FROM shipments s
+INNER JOIN customers c
+    ON s.customer_id = c.customer_id
+INNER JOIN carriers ca
+    ON s.carrier_id = ca.carrier_id
+INNER JOIN hubs h
+    ON s.origin_hub_id = h.hub_id;
+
+
+-- 2. Find shipments delayed by more than
+-- two days with carrier names.
+
+SELECT
+    s.shipment_id,
+    ca.carrier_name,
+    s.expected_delivery_date,
+    s.actual_delivery_date,
+    DATEDIFF(
+        s.actual_delivery_date,
+        s.expected_delivery_date
+    ) AS delay_days
+FROM shipments s
+INNER JOIN carriers ca
+    ON s.carrier_id = ca.carrier_id
+WHERE DATEDIFF(
+    s.actual_delivery_date,
+    s.expected_delivery_date
+) > 2;
+
+
+-- 3. Find hubs with no outbound shipments.
+
+SELECT
+    h.hub_id,
+    h.hub_name
+FROM hubs h
+LEFT JOIN shipments s
+    ON h.hub_id = s.origin_hub_id
+WHERE s.shipment_id IS NULL;
+
+
+-- 4. Display employees and their supervisors.
+
+SELECT
+    e.employee_id,
+    e.employee_name,
+    m.employee_name AS supervisor_name
+FROM employees e
+LEFT JOIN employees m
+    ON e.supervisor_id = m.employee_id;
+
+
+-- 5. Display all shipments and their delivery events,
+-- including shipments without delivery events.
+
+SELECT
+    s.shipment_id,
+    d.event_type,
+    d.event_time
+FROM shipments s
+LEFT JOIN delivery_events d
+    ON s.shipment_id = d.shipment_id;
+
+
+-- 6. Display all carriers and their shipments,
+-- including carriers without shipments.
+
+SELECT
+    ca.carrier_id,
+    ca.carrier_name,
+    s.shipment_id
+FROM carriers ca
+LEFT JOIN shipments s
+    ON ca.carrier_id = s.carrier_id;
+
+
+-- 7. Display all hubs and their inbound shipments,
+-- including hubs without inbound shipments.
+
+SELECT
+    h.hub_id,
+    h.hub_name,
+    s.shipment_id
+FROM shipments s
+RIGHT JOIN hubs h
+    ON s.destination_hub_id = h.hub_id;
+
+
+-- 8. Find customers who shipped to more
+-- than one destination hub.
+
+SELECT
+    c.customer_id,
+    c.customer_name,
+    COUNT(DISTINCT s.destination_hub_id) AS total_hubs
+FROM customers c
+INNER JOIN shipments s
+    ON c.customer_id = s.customer_id
+GROUP BY
+    c.customer_id,
+    c.customer_name
+HAVING COUNT(DISTINCT s.destination_hub_id) > 1;
+
+
+-- 9. Display shipments with their latest
+-- delivery events.
+
+SELECT
+    s.shipment_id,
+    d.event_type,
+    d.event_time
+FROM shipments s
+INNER JOIN delivery_events d
+    ON s.shipment_id = d.shipment_id
+WHERE d.event_time = (
+    SELECT MAX(d2.event_time)
+    FROM delivery_events d2
+    WHERE d2.shipment_id = s.shipment_id
+);
+
+
+-- 10. Display shipments with origin
+-- and destination hub names.
+
+SELECT
+    s.shipment_id,
+    h1.hub_name AS origin_hub,
+    h2.hub_name AS destination_hub
+FROM shipments s
+INNER JOIN hubs h1
+    ON s.origin_hub_id = h1.hub_id
+INNER JOIN hubs h2
+    ON s.destination_hub_id = h2.hub_id;

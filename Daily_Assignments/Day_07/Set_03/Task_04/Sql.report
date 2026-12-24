@@ -1,0 +1,47 @@
+-- 1. Find products whose return count is greater
+-- than the average return count of all products
+
+SELECT
+    p.product_id,
+    p.product_name,
+    COUNT(r.return_id) AS total_returns
+FROM products p
+JOIN sales s ON p.product_id = s.product_id
+JOIN returns r ON s.sale_id = r.sale_id
+GROUP BY p.product_id, p.product_name
+HAVING COUNT(r.return_id) > (
+    SELECT AVG(product_returns)
+    FROM (
+        SELECT COUNT(r2.return_id) AS product_returns
+        FROM products p2
+        JOIN sales s2 ON p2.product_id = s2.product_id
+        LEFT JOIN returns r2 ON s2.sale_id = r2.sale_id
+        GROUP BY p2.product_id
+    ) AS average_returns
+);
+
+
+-- 2. Find customers whose total refund is greater
+-- than the average refund amount per customer
+
+SELECT
+    c.customer_id,
+    c.customer_name,
+    SUM(rf.refund_amount) AS total_refund
+FROM customers c
+JOIN sales s ON c.customer_id = s.customer_id
+JOIN returns r ON s.sale_id = r.sale_id
+JOIN refunds rf ON r.return_id = rf.return_id
+GROUP BY c.customer_id, c.customer_name
+HAVING SUM(rf.refund_amount) > (
+    SELECT AVG(customer_refund)
+    FROM (
+        SELECT
+            SUM(rf2.refund_amount) AS customer_refund
+        FROM customers c2
+        JOIN sales s2 ON c2.customer_id = s2.customer_id
+        JOIN returns r2 ON s2.sale_id = r2.sale_id
+        JOIN refunds rf2 ON r2.return_id = rf2.return_id
+        GROUP BY c2.customer_id
+    ) AS average_customer_refunds
+);

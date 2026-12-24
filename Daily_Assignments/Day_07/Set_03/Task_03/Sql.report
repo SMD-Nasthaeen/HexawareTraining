@@ -1,0 +1,57 @@
+-- Calculate total refund value for each store
+
+WITH store_refunds AS (
+    SELECT
+        st.store_id,
+        st.store_name,
+        st.region,
+        COALESCE(SUM(rf.refund_amount), 0) AS total_refund
+    FROM stores st
+    LEFT JOIN sales s ON st.store_id = s.store_id
+    LEFT JOIN returns r ON s.sale_id = r.sale_id
+    LEFT JOIN refunds rf ON r.return_id = rf.return_id
+    GROUP BY st.store_id, st.store_name, st.region
+)
+
+-- 1. Stores with refund value greater than ANY other store
+SELECT
+    sr.store_id,
+    sr.store_name,
+    sr.region,
+    sr.total_refund
+FROM store_refunds sr
+WHERE sr.total_refund > ANY (
+    SELECT sr2.total_refund
+    FROM store_refunds sr2
+    WHERE sr2.region = sr.region
+      AND sr2.store_id <> sr.store_id
+);
+
+
+-- 2. Stores with refund value greater than ALL other stores
+
+WITH store_refunds AS (
+    SELECT
+        st.store_id,
+        st.store_name,
+        st.region,
+        COALESCE(SUM(rf.refund_amount), 0) AS total_refund
+    FROM stores st
+    LEFT JOIN sales s ON st.store_id = s.store_id
+    LEFT JOIN returns r ON s.sale_id = r.sale_id
+    LEFT JOIN refunds rf ON r.return_id = rf.return_id
+    GROUP BY st.store_id, st.store_name, st.region
+)
+
+SELECT
+    sr.store_id,
+    sr.store_name,
+    sr.region,
+    sr.total_refund
+FROM store_refunds sr
+WHERE sr.total_refund > ALL (
+    SELECT sr2.total_refund
+    FROM store_refunds sr2
+    WHERE sr2.region = sr.region
+      AND sr2.store_id <> sr.store_id
+);

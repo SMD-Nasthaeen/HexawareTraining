@@ -1,0 +1,33 @@
+
+USE logistics_db;
+
+-- Display all join types used in Set 1.
+
+-- INNER JOIN
+SELECT c.customer_name, s.shipment_id
+FROM customers c
+INNER JOIN shipments s
+ON c.customer_id = s.customer_id;
+
+
+-- LEFT JOIN
+SELECT h.hub_name, s.shipment_id
+FROM hubs h
+LEFT JOIN shipments s
+ON h.hub_id = s.origin_hub_id;
+
+
+-- RIGHT JOIN
+SELECT h.hub_name, s.shipment_id
+FROM shipments s
+RIGHT JOIN hubs h
+ON s.destination_hub_id = h.hub_id;
+
+
+-- SELF JOIN
+SELECT
+    e.employee_name,
+    m.employee_name AS supervisor_name
+FROM employees e
+LEFT JOIN employees m
+ON e.supervisor_id = m.employee_id;

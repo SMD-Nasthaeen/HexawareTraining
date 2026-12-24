@@ -1,0 +1,27 @@
+
+USE bank_db;
+
+
+-- Find branches whose highest loan amount
+-- is greater than the average of all
+-- branch maximum loan amounts.
+
+SELECT
+    b.branch_id,
+    b.branch_name,
+    MAX(l.loan_amount) AS highest_loan
+FROM branches b
+INNER JOIN loans l
+    ON b.branch_id = l.branch_id
+GROUP BY
+    b.branch_id,
+    b.branch_name
+HAVING MAX(l.loan_amount) > (
+    SELECT AVG(branch_maximum)
+    FROM (
+        SELECT
+            MAX(loan_amount) AS branch_maximum
+        FROM loans
+        GROUP BY branch_id
+    ) AS branch_data
+);

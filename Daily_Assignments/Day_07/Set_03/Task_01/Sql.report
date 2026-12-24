@@ -1,0 +1,130 @@
+-- 1. Products with a return rate above 10%
+SELECT
+    p.product_id,
+    p.product_name,
+    COUNT(DISTINCT s.sale_id) AS total_sales,
+    COUNT(DISTINCT r.sale_id) AS total_returns,
+    ROUND(
+        COUNT(DISTINCT r.sale_id) * 100.0 /
+        NULLIF(COUNT(DISTINCT s.sale_id), 0), 2
+    ) AS return_rate
+FROM products p
+JOIN sales s ON p.product_id = s.product_id
+LEFT JOIN returns r ON s.sale_id = r.sale_id
+GROUP BY p.product_id, p.product_name
+HAVING return_rate > 10;
+
+
+-- 2. Customers who made returns but received no refund
+SELECT DISTINCT
+    c.customer_id,
+    c.customer_name
+FROM customers c
+JOIN sales s ON c.customer_id = s.customer_id
+JOIN returns r ON s.sale_id = r.sale_id
+LEFT JOIN refunds rf ON r.return_id = rf.return_id
+WHERE rf.refund_id IS NULL;
+
+
+-- 3. Stores with the highest total refund value
+SELECT
+    st.store_id,
+    st.store_name,
+    SUM(rf.refund_amount) AS total_refund
+FROM stores st
+JOIN sales s ON st.store_id = s.store_id
+JOIN returns r ON s.sale_id = r.sale_id
+JOIN refunds rf ON r.return_id = rf.return_id
+GROUP BY st.store_id, st.store_name
+HAVING total_refund = (
+    SELECT MAX(store_total)
+    FROM (
+        SELECT SUM(rf2.refund_amount) AS store_total
+        FROM sales s2
+        JOIN returns r2 ON s2.sale_id = r2.sale_id
+        JOIN refunds rf2 ON r2.return_id = rf2.return_id
+        GROUP BY s2.store_id
+    ) AS store_refunds
+);
+
+
+-- 4. Display employees with their managers
+SELECT
+    e.employee_id,
+    e.employee_name,
+    m.employee_name AS manager_name
+FROM employees e
+LEFT JOIN employees m
+ON e.manager_id = m.employee_id;
+
+
+-- 5. Display return details with product and customer names
+SELECT
+    r.return_id,
+    p.product_name,
+    c.customer_name,
+    r.return_date,
+    r.return_reason
+FROM returns r
+JOIN sales s ON r.sale_id = s.sale_id
+JOIN products p ON s.product_id = p.product_id
+JOIN customers c ON s.customer_id = c.customer_id;
+
+
+-- 6. Display all products with their total number of returns
+SELECT
+    p.product_id,
+    p.product_name,
+    COUNT(r.return_id) AS total_returns
+FROM products p
+LEFT JOIN sales s ON p.product_id = s.product_id
+LEFT JOIN returns r ON s.sale_id = r.sale_id
+GROUP BY p.product_id, p.product_name;
+
+
+-- 7. Display customers and their total refund amount
+SELECT
+    c.customer_id,
+    c.customer_name,
+    COALESCE(SUM(rf.refund_amount), 0) AS total_refund
+FROM customers c
+LEFT JOIN sales s ON c.customer_id = s.customer_id
+LEFT JOIN returns r ON s.sale_id = r.sale_id
+LEFT JOIN refunds rf ON r.return_id = rf.return_id
+GROUP BY c.customer_id, c.customer_name;
+
+
+-- 8. Find stores that have no returns
+SELECT
+    st.store_id,
+    st.store_name
+FROM stores st
+LEFT JOIN sales s ON st.store_id = s.store_id
+LEFT JOIN returns r ON s.sale_id = r.sale_id
+WHERE r.return_id IS NULL;
+
+
+-- 9. Display returns along with their refund details
+SELECT
+    r.return_id,
+    r.return_date,
+    rf.refund_id,
+    rf.refund_amount,
+    rf.refund_date
+FROM returns r
+INNER JOIN refunds rf
+ON r.return_id = rf.return_id;
+
+
+-- 10. Display all sales with optional return and refund details
+SELECT
+    s.sale_id,
+    p.product_name,
+    c.customer_name,
+    r.return_id,
+    rf.refund_amount
+FROM sales s
+JOIN products p ON s.product_id = p.product_id
+JOIN customers c ON s.customer_id = c.customer_id
+LEFT JOIN returns r ON s.sale_id = r.sale_id
+LEFT JOIN refunds rf ON r.return_id = rf.return_id;

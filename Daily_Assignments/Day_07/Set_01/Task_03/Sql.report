@@ -1,0 +1,53 @@
+
+USE logistics_db;
+
+
+-- Example 1: Find customers who have shipments.
+
+-- Using Subquery
+
+SELECT
+    customer_id,
+    customer_name
+FROM customers
+WHERE customer_id IN (
+    SELECT customer_id
+    FROM shipments
+);
+
+
+-- Using INNER JOIN
+
+SELECT DISTINCT
+    c.customer_id,
+    c.customer_name
+FROM customers c
+INNER JOIN shipments s
+    ON c.customer_id = s.customer_id;
+
+
+
+-- Example 2: Find hubs without outbound shipments.
+
+-- Using Subquery
+
+SELECT
+    hub_id,
+    hub_name
+FROM hubs h
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM shipments s
+    WHERE s.origin_hub_id = h.hub_id
+);
+
+
+-- Using LEFT JOIN
+
+SELECT
+    h.hub_id,
+    h.hub_name
+FROM hubs h
+LEFT JOIN shipments s
+    ON h.hub_id = s.origin_hub_id
+WHERE s.shipment_id IS NULL;

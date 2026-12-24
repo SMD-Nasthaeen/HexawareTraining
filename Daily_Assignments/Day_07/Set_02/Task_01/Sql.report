@@ -1,0 +1,276 @@
+
+USE bank_db;
+
+
+-- 1. Display loan details with customer
+-- and branch names.
+
+SELECT
+    l.loan_id,
+    c.customer_name,
+    b.branch_name,
+    l.loan_amount
+FROM loans l
+INNER JOIN customers c
+    ON l.customer_id = c.customer_id
+INNER JOIN branches b
+    ON l.branch_id = b.branch_id;
+
+
+-- 2. Find loans overdue by more than
+-- three instalments.
+
+SELECT
+    l.loan_id,
+    c.customer_name,
+    COUNT(r.repayment_id) AS overdue_installments
+FROM loans l
+INNER JOIN customers c
+    ON l.customer_id = c.customer_id
+INNER JOIN repayments r
+    ON l.loan_id = r.loan_id
+WHERE r.due_date < CURDATE()
+AND r.paid_date IS NULL
+GROUP BY l.loan_id, c.customer_name
+HAVING COUNT(r.repayment_id) > 3;
+
+
+-- 3. Find customers having loans in
+-- more than one branch.
+
+SELECT
+    c.customer_id,
+    c.customer_name,
+    COUNT(DISTINCT l.branch_id) AS total_branches
+FROM customers c
+INNER JOIN loans l
+    ON c.customer_id = l.customer_id
+GROUP BY c.customer_id, c.customer_name
+HAVING COUNT(DISTINCT l.branch_id) > 1;
+
+
+-- 4. Find guarantors who are also borrowers.
+
+SELECT DISTINCT
+    c.customer_id,
+    c.customer_name
+FROM customers c
+INNER JOIN guarantors g
+    ON c.customer_id = g.guarantor_customer_id
+INNER JOIN loans l
+    ON c.customer_id = l.customer_id;
+
+
+-- 5. Find branches having no loans.
+
+SELECT
+    b.branch_id,
+    b.branch_name
+FROM branches b
+LEFT JOIN loans l
+    ON b.branch_id = l.branch_id
+WHERE l.loan_id IS NULL;
+
+
+-- 6. Display all customers and their loans,
+-- including customers without loans.
+
+SELECT
+    c.customer_id,
+    c.customer_name,
+    l.loan_id,
+    l.loan_amount
+FROM customers c
+LEFT JOIN loans l
+    ON c.customer_id = l.customer_id;
+
+
+-- 7. Display all loans and their repayment details.
+
+SELECT
+    l.loan_id,
+    l.loan_amount,
+    r.repayment_id,
+    r.due_date,
+    r.paid_date
+FROM loans l
+LEFT JOIN repayments r
+    ON l.loan_id = r.loan_id;
+
+
+-- 8. Find customers who have more than one loan.
+
+SELECT
+    c.customer_id,
+    c.customer_name,
+    COUNT(l.loan_id) AS total_loans
+FROM customers c
+INNER JOIN loans l
+    ON c.customer_id = l.customer_id
+GROUP BY c.customer_id, c.customer_name
+HAVING COUNT(l.loan_id) > 1;
+
+
+-- 9. Display guarantors with their loan details.
+
+SELECT
+    g.guarantor_customer_id,
+    c.customer_name AS guarantor_name,
+    l.loan_id,
+    l.loan_amount
+FROM guarantors g
+INNER JOIN loans l
+    ON g.loan_id = l.loan_id
+INNER JOIN customers c
+    ON g.guarantor_customer_id = c.customer_id;
+
+
+-- 10. Display all branches with their
+-- total loan amount.
+
+SELECT
+    b.branch_id,
+    b.branch_name,
+    COALESCE(SUM(l.loan_amount), 0) AS total_loan_amount
+FROM branches b
+LEFT JOIN loans l
+    ON b.branch_id = l.branch_id
+GROUP BY b.branch_id, b.branch_name;
+
+USE bank_db;
+
+
+-- 1. Display loan details with customer
+-- and branch names.
+
+SELECT
+    l.loan_id,
+    c.customer_name,
+    b.branch_name,
+    l.loan_amount
+FROM loans l
+INNER JOIN customers c
+    ON l.customer_id = c.customer_id
+INNER JOIN branches b
+    ON l.branch_id = b.branch_id;
+
+
+-- 2. Find loans overdue by more than
+-- three instalments.
+
+SELECT
+    l.loan_id,
+    c.customer_name,
+    COUNT(r.repayment_id) AS overdue_installments
+FROM loans l
+INNER JOIN customers c
+    ON l.customer_id = c.customer_id
+INNER JOIN repayments r
+    ON l.loan_id = r.loan_id
+WHERE r.due_date < CURDATE()
+AND r.paid_date IS NULL
+GROUP BY l.loan_id, c.customer_name
+HAVING COUNT(r.repayment_id) > 3;
+
+
+-- 3. Find customers having loans in
+-- more than one branch.
+
+SELECT
+    c.customer_id,
+    c.customer_name,
+    COUNT(DISTINCT l.branch_id) AS total_branches
+FROM customers c
+INNER JOIN loans l
+    ON c.customer_id = l.customer_id
+GROUP BY c.customer_id, c.customer_name
+HAVING COUNT(DISTINCT l.branch_id) > 1;
+
+
+-- 4. Find guarantors who are also borrowers.
+
+SELECT DISTINCT
+    c.customer_id,
+    c.customer_name
+FROM customers c
+INNER JOIN guarantors g
+    ON c.customer_id = g.guarantor_customer_id
+INNER JOIN loans l
+    ON c.customer_id = l.customer_id;
+
+
+-- 5. Find branches having no loans.
+
+SELECT
+    b.branch_id,
+    b.branch_name
+FROM branches b
+LEFT JOIN loans l
+    ON b.branch_id = l.branch_id
+WHERE l.loan_id IS NULL;
+
+
+-- 6. Display all customers and their loans,
+-- including customers without loans.
+
+SELECT
+    c.customer_id,
+    c.customer_name,
+    l.loan_id,
+    l.loan_amount
+FROM customers c
+LEFT JOIN loans l
+    ON c.customer_id = l.customer_id;
+
+
+-- 7. Display all loans and their repayment details.
+
+SELECT
+    l.loan_id,
+    l.loan_amount,
+    r.repayment_id,
+    r.due_date,
+    r.paid_date
+FROM loans l
+LEFT JOIN repayments r
+    ON l.loan_id = r.loan_id;
+
+
+-- 8. Find customers who have more than one loan.
+
+SELECT
+    c.customer_id,
+    c.customer_name,
+    COUNT(l.loan_id) AS total_loans
+FROM customers c
+INNER JOIN loans l
+    ON c.customer_id = l.customer_id
+GROUP BY c.customer_id, c.customer_name
+HAVING COUNT(l.loan_id) > 1;
+
+
+-- 9. Display guarantors with their loan details.
+
+SELECT
+    g.guarantor_customer_id,
+    c.customer_name AS guarantor_name,
+    l.loan_id,
+    l.loan_amount
+FROM guarantors g
+INNER JOIN loans l
+    ON g.loan_id = l.loan_id
+INNER JOIN customers c
+    ON g.guarantor_customer_id = c.customer_id;
+
+
+-- 10. Display all branches with their
+-- total loan amount.
+
+SELECT
+    b.branch_id,
+    b.branch_name,
+    COALESCE(SUM(l.loan_amount), 0) AS total_loan_amount
+FROM branches b
+LEFT JOIN loans l
+    ON b.branch_id = l.branch_id
+GROUP BY b.branch_id, b.branch_name;

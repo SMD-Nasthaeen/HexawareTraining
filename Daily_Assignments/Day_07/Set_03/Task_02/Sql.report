@@ -1,0 +1,29 @@
+-- 1. Incorrect method using NOT IN
+-- If refunds.return_id contains NULL, this query may return no rows.
+
+SELECT DISTINCT
+    c.customer_id,
+    c.customer_name
+FROM customers c
+JOIN sales s ON c.customer_id = s.customer_id
+JOIN returns r ON s.sale_id = r.sale_id
+WHERE r.return_id NOT IN (
+    SELECT rf.return_id
+    FROM refunds rf
+);
+
+
+-- 2. Correct method using NOT EXISTS
+-- NOT EXISTS safely handles NULL values in the subquery.
+
+SELECT DISTINCT
+    c.customer_id,
+    c.customer_name
+FROM customers c
+JOIN sales s ON c.customer_id = s.customer_id
+JOIN returns r ON s.sale_id = r.sale_id
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM refunds rf
+    WHERE rf.return_id = r.return_id
+);

@@ -1,0 +1,66 @@
+
+USE bank_db;
+
+
+-- 1. CORRELATED SUBQUERY
+-- Find customers whose total loan exposure
+-- is greater than their branch average.
+
+WITH customer_exposure AS (
+    SELECT
+        customer_id,
+        branch_id,
+        SUM(loan_amount) AS total_exposure
+    FROM loans
+    GROUP BY customer_id, branch_id
+)
+
+SELECT
+    c.customer_id,
+    c.customer_name,
+    b.branch_name,
+    ce.total_exposure
+FROM customer_exposure ce
+INNER JOIN customers c
+    ON ce.customer_id = c.customer_id
+INNER JOIN branches b
+    ON ce.branch_id = b.branch_id
+WHERE ce.total_exposure > (
+    SELECT AVG(ce2.total_exposure)
+    FROM customer_exposure ce2
+    WHERE ce2.branch_id = ce.branch_id
+);
+
+
+-- 2. UNCORRELATED SUBQUERY
+-- Find customers whose total loan exposure
+-- is greater than their branch average.
+
+WITH customer_exposure AS (
+    SELECT
+        customer_id,
+        branch_id,
+        SUM(loan_amount) AS total_exposure
+    FROM loans
+    GROUP BY customer_id, branch_id
+)
+
+SELECT
+    c.customer_id,
+    c.customer_name,
+    b.branch_name,
+    ce.total_exposure
+FROM customer_exposure ce
+INNER JOIN customers c
+    ON ce.customer_id = c.customer_id
+INNER JOIN branches b
+    ON ce.branch_id = b.branch_id
+INNER JOIN (
+    SELECT
+        branch_id,
+        AVG(total_exposure) AS branch_average
+    FROM customer_exposure
+    GROUP BY branch_id
+) ba
+    ON ce.branch_id = ba.branch_id
+WHERE ce.total_exposure > ba.branch_average;

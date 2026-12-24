@@ -1,0 +1,39 @@
+
+USE bank_db;
+
+
+-- 1. Find customers who have a loan
+-- using EXISTS.
+
+SELECT
+    c.customer_id,
+    c.customer_name
+FROM customers c
+WHERE EXISTS (
+    SELECT 1
+    FROM loans l
+    WHERE l.customer_id = c.customer_id
+);
+
+
+-- 2. Find customers who have a loan
+-- but no repayment in the last 60 days.
+
+SELECT
+    c.customer_id,
+    c.customer_name
+FROM customers c
+WHERE EXISTS (
+    SELECT 1
+    FROM loans l
+    WHERE l.customer_id = c.customer_id
+)
+AND NOT EXISTS (
+    SELECT 1
+    FROM loans l
+    INNER JOIN repayments r
+        ON l.loan_id = r.loan_id
+    WHERE l.customer_id = c.customer_id
+    AND r.paid_date >= DATE_SUB(CURDATE(), INTERVAL 60 DAY)
+    AND r.paid_date <= CURDATE()
+);

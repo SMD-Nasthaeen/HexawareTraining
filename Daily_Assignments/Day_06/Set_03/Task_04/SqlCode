@@ -11,7 +11,7 @@ SELECT
 
 FROM circles c
 
-INNER JOIN subscribers s
+INNER JOIN subscribers 
 ON c.circle_id = s.circle_id
 
 INNER JOIN plans p
